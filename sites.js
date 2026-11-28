@@ -1,10 +1,10 @@
-// Alle unterstützten Preisvergleichsseiten.
-// Neue Seite: Eintrag hier ergänzen – Kontextmenü und Einstellungen übernehmen ihn automatisch.
+// All supported price comparison sites.
+// To add a site, add an entry here – the context menu and the settings popup pick it up automatically.
 export const SITES = {
   idealo: {
     name: "idealo",
     domain: "idealo.de",
-    // idealo erwartet "+" statt Leerzeichen
+    // idealo expects "+" instead of spaces
     url: (text) =>
       `https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=${encodeURIComponent(text).replace(/%20/g, "+")}`
   },
@@ -22,13 +22,13 @@ export const SITES = {
 
 const STORAGE_KEY = "enabledSites";
 
-// Liefert { idealo: true, ... } – neue Seiten sind standardmäßig aktiv.
+// Returns { idealo: true, ... } – new sites are enabled by default.
 export async function getEnabledSites() {
   const { [STORAGE_KEY]: stored = {} } = await chrome.storage.sync.get(STORAGE_KEY);
   return Object.fromEntries(Object.keys(SITES).map((id) => [id, stored[id] !== false]));
 }
 
-// Speichert immer den kompletten Stand, damit sich schnelle Klicks nicht gegenseitig überschreiben.
+// Always saves the full state so quick clicks cannot overwrite each other.
 export async function setEnabledSites(enabled) {
   await chrome.storage.sync.set({ [STORAGE_KEY]: { ...enabled } });
 }

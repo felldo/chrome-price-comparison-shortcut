@@ -4,7 +4,7 @@ const PARENT_ID = "price-compare";
 const ALL_ID = "all";
 const CONTEXTS = ["selection"];
 
-// Menüaufbau serialisieren, damit sich removeAll/create bei schnellen Änderungen nicht überholen.
+// Serialize menu rebuilds so removeAll/create calls cannot overlap when settings change quickly.
 let rebuildChain = Promise.resolve();
 function rebuildMenu() {
   rebuildChain = rebuildChain.then(buildMenu).catch((err) => console.error(err));
@@ -18,7 +18,7 @@ async function buildMenu() {
 
   if (ids.length === 0) return;
 
-  // Nur eine Seite aktiv: direkter Eintrag ohne Untermenü.
+  // Only one site enabled: a single entry without a submenu.
   if (ids.length === 1) {
     chrome.contextMenus.create({
       id: ids[0],

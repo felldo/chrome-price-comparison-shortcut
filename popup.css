@@ -46,7 +46,7 @@ label {
 .site { flex: 1; display: flex; flex-direction: column; }
 .site small { color: var(--muted); font-size: 11px; }
 
-/* Schalter */
+/* Toggle switch */
 input[type="checkbox"] {
   appearance: none;
   position: relative;
