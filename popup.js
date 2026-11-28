@@ -5,7 +5,7 @@ const status = document.getElementById("status");
 
 function updateStatus(enabled) {
   const count = Object.values(enabled).filter(Boolean).length;
-  status.textContent = count === 0 ? "Keine Seite aktiv – das Menü ist ausgeblendet." : "";
+  status.textContent = count === 0 ? "No site enabled – the menu entry is hidden." : "";
 }
 
 async function render() {

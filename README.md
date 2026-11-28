@@ -4,12 +4,12 @@ Chrome extension that lets you search selected text on **idealo.de**, **toppreis
 
 ## Features
 
-Select text → right-click → **Preisvergleich: "…"**:
+Select text → right-click → **Compare prices for "…"**:
 
-- **Auf idealo suchen** – opens the idealo search
-- **Auf Toppreise suchen** – opens the Toppreise search
-- **Auf Geizhals suchen** – opens the Geizhals search
-- **Auf allen suchen** – opens every enabled site, each in its own tab
+- **Search idealo** – opens the idealo search
+- **Search Toppreise** – opens the Toppreise search
+- **Search Geizhals** – opens the Geizhals search
+- **Search all** – opens every enabled site, each in its own tab
 
 The search opens in a new tab right next to the current one. Line breaks and repeated spaces in the selection are cleaned up first.
 

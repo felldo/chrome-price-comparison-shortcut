@@ -22,18 +22,18 @@ async function buildMenu() {
   if (ids.length === 1) {
     chrome.contextMenus.create({
       id: ids[0],
-      title: `Auf ${SITES[ids[0]].name} suchen: "%s"`,
+      title: `Search ${SITES[ids[0]].name} for "%s"`,
       contexts: CONTEXTS
     });
     return;
   }
 
-  chrome.contextMenus.create({ id: PARENT_ID, title: 'Preisvergleich: "%s"', contexts: CONTEXTS });
+  chrome.contextMenus.create({ id: PARENT_ID, title: 'Compare prices for "%s"', contexts: CONTEXTS });
   for (const id of ids) {
     chrome.contextMenus.create({
       id,
       parentId: PARENT_ID,
-      title: `Auf ${SITES[id].name} suchen`,
+      title: `Search ${SITES[id].name}`,
       contexts: CONTEXTS
     });
   }
@@ -41,7 +41,7 @@ async function buildMenu() {
   chrome.contextMenus.create({
     id: ALL_ID,
     parentId: PARENT_ID,
-    title: "Auf allen suchen",
+    title: "Search all",
     contexts: CONTEXTS
   });
 }
