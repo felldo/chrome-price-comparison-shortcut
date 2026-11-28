@@ -1,60 +1,77 @@
-const SITES = {
-  idealo: {
-    title: "Auf idealo suchen",
-    // idealo erwartet "+" statt Leerzeichen
-    url: (text) =>
-      `https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=${encodeURIComponent(text).replace(/%20/g, "+")}`
-  },
-  toppreise: {
-    title: "Auf Toppreise suchen",
-    // Toppreise erwartet "%20" statt Leerzeichen
-    url: (text) => `https://www.toppreise.ch/produktsuche?q=${encodeURIComponent(text)}`
-  }
-};
+import { SITES, getEnabledSites, onEnabledSitesChanged } from "./sites.js";
 
 const PARENT_ID = "price-compare";
-const BOTH_ID = "both";
+const ALL_ID = "all";
+const CONTEXTS = ["selection"];
 
-chrome.runtime.onInstalled.addListener(() => {
-  chrome.contextMenus.removeAll(() => {
+// Menüaufbau serialisieren, damit sich removeAll/create bei schnellen Änderungen nicht überholen.
+let rebuildChain = Promise.resolve();
+function rebuildMenu() {
+  rebuildChain = rebuildChain.then(buildMenu).catch((err) => console.error(err));
+  return rebuildChain;
+}
+
+async function buildMenu() {
+  await chrome.contextMenus.removeAll();
+  const enabled = await getEnabledSites();
+  const ids = Object.keys(SITES).filter((id) => enabled[id]);
+
+  if (ids.length === 0) return;
+
+  // Nur eine Seite aktiv: direkter Eintrag ohne Untermenü.
+  if (ids.length === 1) {
     chrome.contextMenus.create({
-      id: PARENT_ID,
-      title: "Preisvergleich: \"%s\"",
-      contexts: ["selection"]
+      id: ids[0],
+      title: `Auf ${SITES[ids[0]].name} suchen: "%s"`,
+      contexts: CONTEXTS
     });
-    for (const [id, site] of Object.entries(SITES)) {
-      chrome.contextMenus.create({
-        id,
-        parentId: PARENT_ID,
-        title: site.title,
-        contexts: ["selection"]
-      });
-    }
+    return;
+  }
+
+  chrome.contextMenus.create({ id: PARENT_ID, title: 'Preisvergleich: "%s"', contexts: CONTEXTS });
+  for (const id of ids) {
     chrome.contextMenus.create({
-      id: BOTH_ID,
+      id,
       parentId: PARENT_ID,
-      title: "Auf beiden suchen",
-      contexts: ["selection"]
+      title: `Auf ${SITES[id].name} suchen`,
+      contexts: CONTEXTS
     });
+  }
+  chrome.contextMenus.create({ id: "sep", parentId: PARENT_ID, type: "separator", contexts: CONTEXTS });
+  chrome.contextMenus.create({
+    id: ALL_ID,
+    parentId: PARENT_ID,
+    title: "Auf allen suchen",
+    contexts: CONTEXTS
   });
-});
+}
 
-chrome.contextMenus.onClicked.addListener((info, tab) => {
+chrome.runtime.onInstalled.addListener(rebuildMenu);
+chrome.runtime.onStartup.addListener(rebuildMenu);
+onEnabledSitesChanged(rebuildMenu);
+
+chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   const text = (info.selectionText || "").trim().replace(/\s+/g, " ");
   if (!text) return;
 
-  const targets = info.menuItemId === BOTH_ID ? Object.keys(SITES) : [info.menuItemId];
-  let index = tab ? tab.index + 1 : undefined;
+  let targets;
+  if (info.menuItemId === ALL_ID) {
+    const enabled = await getEnabledSites();
+    targets = Object.keys(SITES).filter((id) => enabled[id]);
+  } else if (SITES[info.menuItemId]) {
+    targets = [info.menuItemId];
+  } else {
+    return;
+  }
 
-  for (const key of targets) {
-    const site = SITES[key];
-    if (!site) continue;
+  let index = tab ? tab.index + 1 : undefined;
+  targets.forEach((id, i) => {
     chrome.tabs.create({
-      url: site.url(text),
+      url: SITES[id].url(text),
       index,
       openerTabId: tab?.id,
-      active: key === targets[0]
+      active: i === 0
     });
     if (index !== undefined) index++;
-  }
+  });
 });

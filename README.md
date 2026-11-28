@@ -1,48 +1,68 @@
-# Preisvergleich Shortcut
+# Price Comparison Shortcut
 
-Chrome-Extension, mit der du markierten Text per Rechtsklick direkt auf **idealo.de** und **toppreise.ch** suchen kannst.
+Chrome extension that lets you search selected text on **idealo.de**, **toppreise.ch** and **geizhals.de** straight from the right-click menu.
 
-## Funktionen
+## Features
 
-Text markieren → Rechtsklick → **Preisvergleich: "…"**:
+Select text → right-click → **Preisvergleich: "…"**:
 
-- **Auf idealo suchen** – öffnet die idealo-Suche
-- **Auf Toppreise suchen** – öffnet die Toppreise-Suche
-- **Auf beiden suchen** – öffnet beide Suchen in zwei Tabs
+- **Auf idealo suchen** – opens the idealo search
+- **Auf Toppreise suchen** – opens the Toppreise search
+- **Auf Geizhals suchen** – opens the Geizhals search
+- **Auf allen suchen** – opens every enabled site, each in its own tab
 
-Die Suche öffnet sich in einem neuen Tab direkt neben dem aktuellen. Zeilenumbrüche und doppelte Leerzeichen im markierten Text werden vorher bereinigt.
+The search opens in a new tab right next to the current one. Line breaks and repeated spaces in the selection are cleaned up first.
+
+### Settings
+
+Click the extension icon in the toolbar to turn each site on or off. Only enabled sites appear in the right-click menu:
+
+- If only one site is enabled, the menu shows a single entry with no submenu.
+- If no site is enabled, the menu entry is hidden.
+
+The settings are saved with `chrome.storage.sync`, so they follow your Chrome profile across devices.
 
 ## Installation
 
-1. Repository klonen oder als ZIP herunterladen und entpacken
+1. Clone the repository or download and extract it as a ZIP
    ```powershell
    git clone https://github.com/felldo/chrome-price-comparison-shortcut.git
    ```
-2. In Chrome `chrome://extensions` öffnen
-3. Oben rechts den **Entwicklermodus** aktivieren
-4. **Entpackte Erweiterung laden** klicken und den Projektordner auswählen
+2. Open `chrome://extensions` in Chrome
+3. Turn on **Developer mode** in the top right
+4. Click **Load unpacked** and select the project folder
 
-Nach Änderungen am Code in `chrome://extensions` bei der Extension auf ↻ klicken.
+After changing the code, click ↻ on the extension in `chrome://extensions`.
 
-## Berechtigungen
+## Permissions
 
-Die Extension braucht nur `contextMenus`. Sie liest keine Seiteninhalte und sendet keine Daten. Sie öffnet nur die Such-URL mit dem markierten Text.
+| Permission | Why |
+| --- | --- |
+| `contextMenus` | Adds the right-click menu entries |
+| `storage` | Remembers which sites are enabled |
 
-## Weitere Seiten hinzufügen
+The extension does not read page content or send any data. It only opens the search URL with the selected text.
 
-In [`background.js`](background.js) einen Eintrag im `SITES`-Objekt ergänzen:
+## Adding more sites
+
+Add an entry to the `SITES` object in [`sites.js`](sites.js). The context menu and the settings popup pick it up automatically:
 
 ```js
-geizhals: {
-  title: "Auf Geizhals suchen",
-  url: (text) => `https://geizhals.de/?fs=${encodeURIComponent(text)}`
+example: {
+  name: "Example",
+  domain: "example.com",
+  url: (text) => `https://www.example.com/search?q=${encodeURIComponent(text)}`
 }
 ```
 
-## Dateien
+New sites are enabled by default.
 
-| Datei | Inhalt |
+## Files
+
+| File | Contents |
 | --- | --- |
-| `manifest.json` | Manifest V3 der Extension |
-| `background.js` | Kontextmenü und Tab-Logik |
-| `icons/` | Icons in 16, 48 und 128 px |
+| `manifest.json` | Manifest V3 of the extension |
+| `sites.js` | List of sites and the saved on/off settings |
+| `background.js` | Context menu and tab logic |
+| `popup.html`, `popup.css`, `popup.js` | Settings popup behind the toolbar icon |
+| `icons/` | Icons in 16, 48 and 128 px |
