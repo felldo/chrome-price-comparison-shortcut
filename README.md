@@ -9,6 +9,7 @@ Select text → right-click → **Compare prices for "…"**:
 - **Search idealo** – opens the idealo search
 - **Search Toppreise** – opens the Toppreise search
 - **Search Geizhals** – opens the Geizhals search
+- **Search PriceInfo EU** (optional) – look up a model number or barcode across EU markets on [PriceInfo](https://priceinfo.eu/). Check the country, VAT and offer date before comparing totals.
 - **Search all** – opens every enabled site, each in its own tab
 
 The search opens in a new tab right next to the current one. Line breaks and repeated spaces in the selection are cleaned up first.
@@ -19,6 +20,8 @@ Click the extension icon in the toolbar to turn each site on or off. Only enable
 
 - If only one site is enabled, the menu shows a single entry with no submenu.
 - If no site is enabled, the menu entry is hidden.
+
+PriceInfo EU is off by default. Enable it in the popup to add it to the menu and **Search all**.
 
 The settings are saved with `chrome.storage.sync`, so they follow your Chrome profile across devices.
 
@@ -41,7 +44,7 @@ After changing the code, click ↻ on the extension in `chrome://extensions`.
 | `contextMenus` | Adds the right-click menu entries |
 | `storage` | Remembers which sites are enabled |
 
-The extension does not read page content or send any data. It only opens the search URL with the selected text.
+The extension opens a search URL containing the selected text. The chosen site receives that query. **Search all** sends it to every enabled site.
 
 ## Adding more sites
 
@@ -55,7 +58,7 @@ example: {
 }
 ```
 
-New sites are enabled by default.
+New sites are enabled by default. Set `defaultEnabled: false` on an entry to make it opt-in.
 
 ## Files
 
